@@ -26,5 +26,26 @@ save=function(){const all=laws;try{laws=all.filter(l=>!loadedStatic.has(l.id)||l
 const localStatus=node('small','Carregando biblioteca local…');$('catalogOpen').after(localStatus);
 fetch('./biblioteca-oficial.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(items=>{for(const l of items){const old=laws.find(x=>x.id===l.id);if(old&&!old.cat.includes('recorte')&&!old.automatic)continue;loadedStatic.set(l.id,l.raw);laws=laws.filter(x=>x.id!==l.id);laws.push(l)}localStatus.textContent=items.length+' de '+officialCatalog.length+' normas extraídas automaticamente. Confira a fonte e os anexos.';const status=node('a','Ver relatório de obtenção');status.href='./biblioteca-status.txt';status.target='_blank';localStatus.after(status);render()}).catch(()=>{localStatus.textContent='Biblioteca local indisponível. Textos salvos preservados.'});
 
+/* LEITOR 4.0 */
+let mode4=read('ls-mode4','rapid');
+const positions4=read('ls-positions4',{});
+const originalSplit4=split;
+const originalDraw4=drawText;
+const originalRender4=render;
+const originalLibrary4=renderLibrary;
+const noteRE4=/\((?:Redação dada|Incluído|Incluída|Acrescido|Acrescida|Alterado|Alterada|Vide|Regulamentad[oa]|Renumerad[oa]|Prorrogaç[aã]o|Produção de efeitos)[^)]*\)/gi;
+function clean4(raw){return raw.replace(/\r/g,'').replace(/[\u00a0\u200b\ufeff]/g,' ').replace(/\s+/g,' ').trim()}
+function articles4(raw){return raw.trim().split(/\n(?=\s*(?:Art(?:igo)?\.?\s*\d|ATO DAS DISPOSIÇÕES CONSTITUCIONAIS TRANSITÓRIAS))/i).filter(s=>s.trim()).map(clean4)}
+function units4(raw){let out=[];for(const a of articles4(raw)){let ref=a.match(/^Art(?:igo)?\.?\s*\d+[º°oª.]?(?:-[A-Z]+)?/i)?.[0]||'';let parts=a.split(/(?=\s+(?:§\s*\d+[º°oª.]?(?:-[A-Z]+)?\s|Parágrafo único\.?\s|[IVXLCDM]+\s*[-–—]\s|[a-z]\)\s))/);for(let [i,p] of parts.entries()){p=p.trim();if(!p)continue;out.push(i&&ref?ref+' · '+p:p)}}return out}
+split=function(raw){return mode4==='rapid'?units4(raw):articles4(raw)};
+kinds.find(k=>k[0]==='key')[3]=/\b(?:somente|exclusivamente|obrigatoriamente|independentemente de|sem remuneração|de ofício|a pedido|flagrante delito|tempo de paz|interesse público|agente político|servidor público|dolo|culpa)\b/giu;
+const notes4=document.createElement('details');notes4.style.cssText='margin:12px 0;color:var(--muted,#9daabc);font-size:14px';$('reader').after(notes4);
+drawText=function(t){const notes=t.match(noteRE4)||[];let clean=t.replace(noteRE4,'').replace(/\s+/g,' ').trim();if(mode4!=='rapid')clean=clean.replace(/\s+(?=§\s*\d|Parágrafo único|[IVXLCDM]+\s*[-–—]\s|[a-z]\)\s)/g,'\n\n');if(mode4==='continuous')clean=clean.replace(/\s+(?=Art\.?\s*\d)/g,'\n\n');originalDraw4(clean);notes4.replaceChildren();notes4.hidden=!notes.length;if(notes.length){notes4.append(node('summary','Notas legislativas ('+notes.length+')'),node('p',notes.join('\n')))}};
+const modeLabels4={rapid:'Rápida',article:'Por artigo',continuous:'Contínua'};
+render=function(){continuous=mode4==='continuous';originalRender4();$('mode').textContent='Leitura: '+modeLabels4[mode4];$('reader').style.lineHeight='1.65';$('reader').style.maxWidth='72ch';$('reader').style.margin='12px auto';$('reader').style.whiteSpace='pre-wrap';};
+$('mode').onclick=()=>{positions4[mode4]=Object.assign({},positions);mode4=({rapid:'article',article:'continuous',continuous:'rapid'})[mode4];positions=Object.assign({},positions4[mode4]||{});localStorage.setItem('ls-mode4',JSON.stringify(mode4));localStorage.setItem('ls-positions4',JSON.stringify(positions4));render()};
+const tools4=document.createElement('details');tools4.append(node('summary','Ferramentas de leitura'));$('bookmark').parentElement.before(tools4);for(const id of ['bookmark','showBookmarks','manual','evidence','clearMarks']){let e=$(id);if(e)tools4.append(e)}
+let startX4=0,startY4=0;$('reader').addEventListener('touchstart',e=>{startX4=e.changedTouches[0].clientX;startY4=e.changedTouches[0].clientY},{passive:true});$('reader').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-startX4,dy=e.changedTouches[0].clientY-startY4;if(mode4==='rapid'&&Math.abs(dx)>80&&Math.abs(dy)<45&&!window.getSelection()?.toString()){let b=$(dx<0?'next':'prev');if(!b.disabled)b.click()}},{passive:true});
+
 render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
