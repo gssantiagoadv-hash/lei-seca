@@ -19,5 +19,12 @@ let selection='';document.addEventListener('selectionchange',()=>{let sel=window
 $('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async()=>{try{let d=JSON.parse(await $('restoreFile').files[0].text());let incoming=Array.isArray(d)?d:d.laws;if(!Array.isArray(incoming)||!incoming.every(l=>typeof l.id==='string'&&typeof l.raw==='string'&&typeof l.name==='string'&&typeof l.cat==='string'))throw Error('Backup inválido');if(!confirm('Restaurar biblioteca? Normas com mesmo ID serão substituídas.'))return;for(let l of incoming){l.url=/^https?:\/\//i.test(l.url||'')?l.url:'';laws=laws.filter(x=>x.id!==l.id);laws.push(l)}if(d.personal&&typeof d.personal==='object')personal=d.personal;if(Array.isArray(d.favorites))favorites=d.favorites;persistExtra();render()}catch(e){alert(e.message)}finally{$('restoreFile').value=''}};
 $('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:2,laws,personal,favorites},null,2)],{type:'application/json'}));a.download='lei-seca-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 
+/* BIBLIOTECA LOCAL 3.0 */
+const loadedStatic=new Map();
+const originalSave=save;
+save=function(){const all=laws;try{laws=all.filter(l=>!loadedStatic.has(l.id)||loadedStatic.get(l.id)!==l.raw);originalSave()}finally{laws=all}};
+const localStatus=node('small','Carregando biblioteca local…');$('catalogOpen').after(localStatus);
+fetch('./biblioteca-oficial.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(items=>{for(const l of items){const old=laws.find(x=>x.id===l.id);if(old&&!old.cat.includes('recorte')&&!old.automatic)continue;loadedStatic.set(l.id,l.raw);laws=laws.filter(x=>x.id!==l.id);laws.push(l)}localStatus.textContent=items.length+' de '+officialCatalog.length+' normas extraídas automaticamente. Confira a fonte e os anexos.';const status=node('a','Ver relatório de obtenção');status.href='./biblioteca-status.txt';status.target='_blank';localStatus.after(status);render()}).catch(()=>{localStatus.textContent='Biblioteca local indisponível. Textos salvos preservados.'});
+
 render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>

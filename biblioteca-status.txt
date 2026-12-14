@@ -1,0 +1,22 @@
+Constituição Federal: extraída automaticamente, conferência pendente
+Código de Trânsito Brasileiro: extraída automaticamente, conferência pendente
+Código Penal: extraída automaticamente, conferência pendente
+Código de Processo Penal: extraída automaticamente, conferência pendente
+Lei 8.112/1990: extraída automaticamente, conferência pendente
+Lei 9.784/1999: FALHA (camara: Art. 1 não localizado; direto: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')))
+Lei 8.429/1992: extraída automaticamente, conferência pendente
+Lei 14.133/2021: FALHA (camara: Art. 1 não localizado; direto: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')))
+Lei 11.343/2006 — Drogas: FALHA (camara: Art. 1 não localizado; direto: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')))
+Lei 10.826/2003 — Desarmamento: extraída automaticamente, conferência pendente
+Lei 13.869/2019 — Abuso de autoridade: extraída automaticamente, conferência pendente
+Lei 8.072/1990 — Crimes hediondos: extraída automaticamente, conferência pendente
+Lei 9.605/1998 — Crimes ambientais: extraída automaticamente, conferência pendente
+Decreto 1.655/1995 — PRF: FALHA (camara: link de texto atualizado não encontrado; direto: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')))
+Lei 9.455/1997 — Tortura: extraída automaticamente, conferência pendente
+Lei 12.850/2013 — Organização criminosa: FALHA (camara: Art. 1 não localizado; direto: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')))
+Lei 13.146/2015 — Pessoa com deficiência: FALHA (camara: Art. 1 não localizado; direto: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')))
+Lei 12.527/2011 — Acesso à informação: FALHA (camara: Art. 1 não localizado; direto: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')))
+Lei 14.735/2023 — Lei Orgânica Nacional das Polícias Civis: FALHA (camara: Art. 1 não localizado; direto: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')))
+LC estadual 129/2004 — Lei Orgânica e Estatuto da Polícia Civil do Acre: FALHA (direto: HTTPSConnectionPool(host='legis.ac.gov.br', port=443): Max retries exceeded with url: /detalhar/674-0 (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)'))))
+Lei estadual 2.250/2009 — Plano de Cargos, Carreiras e Remuneração da PC/AC: FALHA (direto: HTTPSConnectionPool(host='legis.ac.gov.br', port=443): Max retries exceeded with url: /detalhar/417 (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)'))))
+LC estadual 39/1993 — Estatuto dos Servidores Públicos Civis do Acre (foco: direitos, deveres e regime disciplinar): FALHA (direto: HTTPSConnectionPool(host='legis.ac.gov.br', port=443): Max retries exceeded with url: /detalhar/110 (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)'))))
