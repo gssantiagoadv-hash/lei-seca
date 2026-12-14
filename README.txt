@@ -1,0 +1,4 @@
+LEI SECA 2.1
+Abra index.html localmente ou publique a pasta na Vercel (framework Other, sem build command, raiz do projeto). npm install instala cheerio para a API. A API /api/lei exige acesso ao Planalto e ao portal LEGIS do Acre e pode falhar em redirecionamentos ou mudanças de layout. Confira sempre o texto antes de salvar. O catálogo contém links, não cópias integrais; os dois recortes iniciais são demonstrações. Grifos automáticos são heurísticos. Referências de questões são fornecidas pelo usuário, sem validação automática. Dados no navegador, sem sincronização. Exporte backups. No iPhone publicado em HTTPS: Safari > Compartilhar > Adicionar à Tela de Início.
+
+PC/AC: quatro normas incluídas no catálogo; LC 39/1993: foco do edital em direitos, deveres e regime disciplinar. Importação estadual ainda não testada.
