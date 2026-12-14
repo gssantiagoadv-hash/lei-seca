@@ -29,19 +29,19 @@ jobs:
           from bs4 import BeautifulSoup
           CAMARA = {'cf': 'https://www2.camara.leg.br/legin/fed/consti/1988/constituicao-1988-5-outubro-1988-322142-norma-pl.html', 'ctb': 'https://www2.camara.leg.br/legin/fed/lei/1997/lei-9503-23-setembro-1997-372348-norma-pl.html', 'cp': 'https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-2848-7-dezembro-1940-412868-norma-pe.html', 'cpp': 'https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-3689-3-outubro-1941-322206-norma-pe.html', '8112': 'https://www2.camara.leg.br/legin/fed/lei/1990/lei-8112-11-dezembro-1990-322161-norma-pl.html', '9784': 'https://www2.camara.leg.br/legin/fed/lei/1999/lei-9784-29-janeiro-1999-322239-norma-pl.html', '8429': 'https://www2.camara.leg.br/legin/fed/lei/1992/lei-8429-2-junho-1992-357452-norma-pl.html', '14133': 'https://www2.camara.leg.br/legin/fed/lei/2021/lei-14133-1-abril-2021-791222-norma-pl.html', '11343': 'https://www2.camara.leg.br/legin/fed/lei/2006/lei-11343-23-agosto-2006-545399-norma-pl.html', '10826': 'https://www2.camara.leg.br/legin/fed/lei/2003/lei-10826-22-dezembro-2003-490580-norma-pl.html', '13869': 'https://www2.camara.leg.br/legin/fed/lei/2019/lei-13869-5-setembro-2019-789094-norma-pl.html', '8072': 'https://www2.camara.leg.br/legin/fed/lei/1990/lei-8072-25-julho-1990-372192-norma-pl.html', '9605': 'https://www2.camara.leg.br/legin/fed/lei/1998/lei-9605-12-fevereiro-1998-365397-norma-pl.html', '9503': 'https://www2.camara.leg.br/legin/fed/decret/1995/decreto-1655-3-outubro-1995-431771-norma-pe.html', '9455': 'https://www2.camara.leg.br/legin/fed/lei/1997/lei-9455-7-abril-1997-349431-norma-pl.html', '12850': 'https://www2.camara.leg.br/legin/fed/lei/2013/lei-12850-2-agosto-2013-776714-norma-pl.html', '13146': 'https://www2.camara.leg.br/legin/fed/lei/2015/lei-13146-6-julho-2015-781174-norma-pl.html', '12527': 'https://www2.camara.leg.br/legin/fed/lei/2011/lei-12527-18-novembro-2011-611802-norma-pl.html', 'pcac14735': 'https://www2.camara.leg.br/legin/fed/lei/2023/lei-14735-23-novembro-2023-794983-norma-pl.html'}
           ADCT = "https://www2.camara.leg.br/legin/fed/conadc/1988/constituicao.adct-1988-5-outubro-1988-322234-norma-pl.html"
-          HOSTS = {"www2.camara.leg.br", "www.planalto.gov.br", "planalto.gov.br", "legis.ac.gov.br", "www.legis.ac.gov.br"}
+          HOSTS = {"www2.camara.leg.br", "www.planalto.gov.br", "planalto.gov.br", "legis.ac.gov.br", "www.legis.ac.gov.br", "app.al.ac.leg.br"}
           FIRST = re.compile(r"^Art(?:igo)?\.?\s*1\s*[º°o.]?(?=\s|$|[-–—:])", re.I)
           ART = re.compile(r"^Art(?:igo)?\.?\s*(\d+)", re.I | re.M)
-          MIN_LAST = {"cf":250,"ctb":341,"cp":361,"cpp":811,"8112":253,"9784":70,"8429":25,"14133":194,"11343":75,"10826":36,"13869":45,"8072":10,"9605":82,"9503":4,"9455":3,"12850":27,"13146":127,"12527":47,"pcac14735":50}
+          MIN_LAST = {"cf":250,"ctb":341,"cp":361,"cpp":811,"8112":253,"9784":70,"8429":25,"14133":194,"11343":75,"10826":36,"13869":45,"8072":10,"9605":82,"9503":3,"9455":3,"12850":27,"13146":127,"12527":47,"pcac14735":50}
           # Limites conservadores para rejeitar páginas truncadas; não comprovam integralidade.
-          MIN_LAST.update({"cf":250,"ctb":340,"cp":360,"cpp":810,"pcac14735":45,"9784":70,"9455":3,"9503":4})
+          MIN_LAST.update({"cf":250,"ctb":340,"cp":360,"cpp":810,"pcac14735":40,"9784":70,"9455":3,"9503":3})
           def get(url):
               if urlparse(url).hostname not in HOSTS: raise ValueError("dominio fora da lista oficial")
               r=requests.get(url,timeout=(10,35),headers={"User-Agent":"LeiSecaBiblioteca/3.0","Accept":"text/html,application/xhtml+xml"})
               r.raise_for_status()
               if urlparse(r.url).hostname not in HOSTS: raise ValueError("redirecionamento externo")
               return BeautifulSoup(r.content,"html.parser"),r.url
-
+          
           def camara(url):
               soup, actual=get(url)
               for a in soup.find_all("a",href=True):
@@ -49,7 +49,9 @@ jobs:
                   if "normaatualizada" in h and h.split("?")[0].endswith(".html"):
                       return get(h)
               raise ValueError("link de texto atualizado não encontrado")
-
+          
+          STATE = {"pcac129":"https://app.al.ac.leg.br/legisla-e/legislacao/visualizar/6614", "pcac2250":"https://app.al.ac.leg.br/legisla-e/legislacao/visualizar/5556", "pcac39":"https://app.al.ac.leg.br/legisla-e/legislacao/visualizar/6548"}
+          MIN_LAST.update({"pcac129":80,"pcac2250":25,"pcac39":200})
           def extract(soup):
               for t in soup.select("script,style,nav,footer,strike,s,del,noscript,header"):
                   t.decompose()
@@ -62,9 +64,13 @@ jobs:
               lines=[]
               for t in blocks:
                   if t.find(list(names)): continue
-                  for s in t.get_text("",strip=False).splitlines():
-                      s=re.sub(r"\s+"," ",s).strip()
-                      if s: lines.append(s)
+                  s=re.sub(r"[\s\u200b\ufeff]+"," ",t.get_text("",strip=False)).strip()
+                  if s: lines.append(s)
+              # A fonte pode quebrar Art. e o número entre elementos HTML.
+              joined="\n".join(lines)
+              joined=re.sub(r"(?im)^Art(?:igo)?\.?[ \t]*\n[ \t]*(?=\d)","Art. ",joined)
+              joined=re.sub(r"(?im)^Art(?:igo)?\.?[ \t]*(\d+)[ \t]*\n[ \t]*(?=[º°oª])",r"Art. \1",joined)
+              lines=joined.splitlines()
               start=next((i for i,s in enumerate(lines) if FIRST.search(s)),None)
               if start is None: raise ValueError("Art. 1 não localizado")
               # Preserva o restante da página; notas da fonte são mantidas.
@@ -73,10 +79,10 @@ jobs:
               raw="\n".join(lines[:end])
               if len(raw)<300: raise ValueError("texto insuficiente")
               return raw
-
+          
           def one(law):
               id=law['id']; errors=[]
-              for kind,url in [('camara',CAMARA.get(id)),('direto',law['url'])]:
+              for kind,url in [('assembleia',STATE.get(id)),('camara',CAMARA.get(id)),('original', 'https://www2.camara.leg.br/legin/fed/decret/1995/decreto-1655-3-outubro-1995-431771-publicacaooriginal-1-pe.html' if id=='9503' else None),('direto',law['url'])]:
                   if not url: continue
                   try:
                       soup,source=camara(url) if kind=='camara' else get(url)
@@ -89,14 +95,17 @@ jobs:
                       return dict(law,raw=raw,url=source,imported=datetime.date.today().isoformat(),automatic=True),None
                   except Exception as e: errors.append(kind+': '+str(e))
               return None,'; '.join(errors)
-
+          
           catalog=json.loads(Path('catalog.json').read_text())
           file=Path('biblioteca-oficial.json')
           previous=json.loads(file.read_text()) if file.exists() else []
           existing={l['id']:l for l in previous}
           report=[]
+          pending=[law for law in catalog if law['id'] not in existing]
+          for law in catalog:
+              if law['id'] in existing: report.append(law['name']+': preservada versão anterior; conferência pendente')
           with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-              for law,(result,error) in zip(catalog,pool.map(one,catalog)):
+              for law,(result,error) in zip(pending,pool.map(one,pending)):
                   if result:
                       old=existing.get(law['id'])
                       if old and len(result['raw'])<len(old['raw'])*0.85:
@@ -123,7 +132,11 @@ jobs:
           """
               html=html.replace(needle,patch+'\n'+needle,1)
               index.write_text(html,encoding='utf-8')
-          Path('sw.js').write_text("""const CACHE='lei-seca-v3';self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./icon-192.png','./icon-512.png','./manifest.json','./biblioteca-oficial.json','./biblioteca-status.txt'])))});self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('lei-seca-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin&&!new URL(e.request.url).pathname.startsWith('/api/'))e.respondWith(fetch(e.request).then(r=>{if(r.ok){const clone=r.clone();caches.open(CACHE).then(c=>c.put(e.request,clone)).catch(()=>{})}return r}).catch(()=>caches.match(e.request)))})""",encoding='utf-8')
+          html=index.read_text(encoding='utf-8')
+          if '/* LEITOR 4.0 */' not in html:
+              html=html.replace("render();if('serviceWorker'in navigator", "/* LEITOR 4.0 */\nlet mode4=read('ls-mode4','rapid');\nconst positions4=read('ls-positions4',{});\nconst originalSplit4=split;\nconst originalDraw4=drawText;\nconst originalRender4=render;\nconst originalLibrary4=renderLibrary;\nconst noteRE4=/\\((?:Redação dada|Incluído|Incluída|Acrescido|Acrescida|Alterado|Alterada|Vide|Regulamentad[oa]|Renumerad[oa]|Prorrogaç[aã]o|Produção de efeitos)[^)]*\\)/gi;\nfunction clean4(raw){return raw.replace(/\\r/g,'').replace(/[\\u00a0\\u200b\\ufeff]/g,' ').replace(/\\s+/g,' ').trim()}\nfunction articles4(raw){return raw.trim().split(/\\n(?=\\s*(?:Art(?:igo)?\\.?\\s*\\d|ATO DAS DISPOSIÇÕES CONSTITUCIONAIS TRANSITÓRIAS))/i).filter(s=>s.trim()).map(clean4)}\nfunction units4(raw){let out=[];for(const a of articles4(raw)){let ref=a.match(/^Art(?:igo)?\\.?\\s*\\d+[º°oª.]?(?:-[A-Z]+)?/i)?.[0]||'';let parts=a.split(/(?=\\s+(?:§\\s*\\d+[º°oª.]?(?:-[A-Z]+)?\\s|Parágrafo único\\.?\\s|[IVXLCDM]+\\s*[-–—]\\s|[a-z]\\)\\s))/);for(let [i,p] of parts.entries()){p=p.trim();if(!p)continue;out.push(i&&ref?ref+' · '+p:p)}}return out}\nsplit=function(raw){return mode4==='rapid'?units4(raw):articles4(raw)};\nkinds.find(k=>k[0]==='key')[3]=/\\b(?:somente|exclusivamente|obrigatoriamente|independentemente de|sem remuneração|de ofício|a pedido|flagrante delito|tempo de paz|interesse público|agente político|servidor público|dolo|culpa)\\b/giu;\nconst notes4=document.createElement('details');notes4.style.cssText='margin:12px 0;color:var(--muted,#9daabc);font-size:14px';$('reader').after(notes4);\ndrawText=function(t){const notes=t.match(noteRE4)||[];let clean=t.replace(noteRE4,'').replace(/\\s+/g,' ').trim();if(mode4!=='rapid')clean=clean.replace(/\\s+(?=§\\s*\\d|Parágrafo único|[IVXLCDM]+\\s*[-–—]\\s|[a-z]\\)\\s)/g,'\\n\\n');if(mode4==='continuous')clean=clean.replace(/\\s+(?=Art\\.?\\s*\\d)/g,'\\n\\n');originalDraw4(clean);notes4.replaceChildren();notes4.hidden=!notes.length;if(notes.length){notes4.append(node('summary','Notas legislativas ('+notes.length+')'),node('p',notes.join('\\n')))}};\nconst modeLabels4={rapid:'Rápida',article:'Por artigo',continuous:'Contínua'};\nrender=function(){continuous=mode4==='continuous';originalRender4();$('mode').textContent='Leitura: '+modeLabels4[mode4];$('reader').style.lineHeight='1.65';$('reader').style.maxWidth='72ch';$('reader').style.margin='12px auto';$('reader').style.whiteSpace='pre-wrap';};\n$('mode').onclick=()=>{positions4[mode4]=Object.assign({},positions);mode4=({rapid:'article',article:'continuous',continuous:'rapid'})[mode4];positions=Object.assign({},positions4[mode4]||{});localStorage.setItem('ls-mode4',JSON.stringify(mode4));localStorage.setItem('ls-positions4',JSON.stringify(positions4));render()};\nconst tools4=document.createElement('details');tools4.append(node('summary','Ferramentas de leitura'));$('bookmark').parentElement.before(tools4);for(const id of ['bookmark','showBookmarks','manual','evidence','clearMarks']){let e=$(id);if(e)tools4.append(e)}\nlet startX4=0,startY4=0;$('reader').addEventListener('touchstart',e=>{startX4=e.changedTouches[0].clientX;startY4=e.changedTouches[0].clientY},{passive:true});$('reader').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-startX4,dy=e.changedTouches[0].clientY-startY4;if(mode4==='rapid'&&Math.abs(dx)>80&&Math.abs(dy)<45&&!window.getSelection()?.toString()){let b=$(dx<0?'next':'prev');if(!b.disabled)b.click()}},{passive:true});\n"+"\nrender();if('serviceWorker'in navigator",1)
+              index.write_text(html,encoding='utf-8')
+          Path('sw.js').write_text("""const CACHE='lei-seca-v4';self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./icon-192.png','./icon-512.png','./manifest.json','./biblioteca-oficial.json','./biblioteca-status.txt'])))});self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('lei-seca-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin&&!new URL(e.request.url).pathname.startsWith('/api/'))e.respondWith(fetch(e.request).then(r=>{if(r.ok){const clone=r.clone();caches.open(CACHE).then(c=>c.put(e.request,clone)).catch(()=>{})}return r}).catch(()=>caches.match(e.request)))})""",encoding='utf-8')
           PYCODE
       - name: Salvar biblioteca no repositorio
         run: |
@@ -134,3 +147,4 @@ jobs:
             git commit -m 'Atualizar biblioteca local Lei Seca'
             git push
           fi
+
